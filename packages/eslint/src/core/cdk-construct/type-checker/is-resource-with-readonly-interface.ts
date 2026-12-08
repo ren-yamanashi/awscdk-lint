@@ -5,6 +5,7 @@ import {
   Symbol,
   SyntaxKind,
   Type,
+  TypeReference,
 } from "typescript";
 
 import { isClassType } from "../../ts-type/checker/is-class";
@@ -73,7 +74,7 @@ const hasMatchingInterfaceInHierarchy = (type: Type): boolean => {
       return true;
     }
 
-    const baseTypes = currentType.getBaseTypes?.() ?? [];
+    const baseTypes = ((currentType as TypeReference).target ?? currentType).getBaseTypes?.() ?? [];
     return baseTypes.some((baseType) => isClassType(baseType) && checkTypeAndBases(baseType));
   };
 

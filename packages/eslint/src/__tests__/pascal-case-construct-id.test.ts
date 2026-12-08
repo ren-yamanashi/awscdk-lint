@@ -115,6 +115,56 @@ ruleTester.run("pascal-case-construct-id", pascalCaseConstructId, {
     },
   ],
   invalid: [
+    // WHEN: class extends a generic Construct base
+    {
+      code: `
+      class Construct {}
+      abstract class BaseConstruct<P> extends Construct {
+        constructor(props: any, id: string, p: P) {
+          super(props, id);
+        }
+      }
+      class Api extends BaseConstruct<string> {
+        constructor(props: any, id: string) {
+          super(props, id, "p");
+        }
+      }
+      const test = new Api("test", "invalid_id");`,
+      errors: [{ messageId: "invalidConstructId" }],
+      output: `
+      class Construct {}
+      abstract class BaseConstruct<P> extends Construct {
+        constructor(props: any, id: string, p: P) {
+          super(props, id);
+        }
+      }
+      class Api extends BaseConstruct<string> {
+        constructor(props: any, id: string) {
+          super(props, id, "p");
+        }
+      }
+      const test = new Api("test", "InvalidId");`,
+    },
+    // WHEN: instance of a generic Construct class
+    {
+      code: `
+      class Construct {}
+      class Generic<T> extends Construct {
+        constructor(props: any, id: string) {
+          super(props, id);
+        }
+      }
+      const test = new Generic<string>("test", "invalid_id");`,
+      errors: [{ messageId: "invalidConstructId" }],
+      output: `
+      class Construct {}
+      class Generic<T> extends Construct {
+        constructor(props: any, id: string) {
+          super(props, id);
+        }
+      }
+      const test = new Generic<string>("test", "InvalidId");`,
+    },
     // WHEN: id is snake_case(double quote)
     {
       code: `

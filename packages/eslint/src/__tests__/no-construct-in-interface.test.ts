@@ -269,6 +269,24 @@ ruleTester.run("no-construct-in-interface", noConstructInInterface, {
   ],
   invalid: [
     {
+      name: "property type is a generic class whose base class implements a matching interface",
+      code: `
+      class Resource {}
+      interface IBucket {}
+      export class Bucket extends Resource implements IBucket {
+        constructor() {
+          super();
+        }
+      }
+      export class TypedBucket<T> extends Bucket {
+        readonly tag?: T;
+      }
+      export interface MyProps {
+        readonly typed: TypedBucket<string>;
+      }`,
+      errors: [{ messageId: "invalidInterfaceProperty" }],
+    },
+    {
       name: "property type is class whose declaration-merged base class implements a matching interface (Topic extends TopicBase)",
       code: `
       class Resource {}
