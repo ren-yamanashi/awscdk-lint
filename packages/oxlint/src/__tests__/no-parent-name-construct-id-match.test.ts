@@ -141,6 +141,19 @@ ruleTester.run("no-parent-name-construct-id-match", noParentNameConstructIdMatch
       }`,
       options: [{ disallowContainingParentName: true }],
     },
+    // WHEN: new expression of the same class is inside a static method
+    {
+      code: `
+      class Construct {}
+      class TestConstruct extends Construct {
+        static getOrCreate(scope: Construct) {
+          return new TestConstruct(scope, "TestConstruct");
+        }
+        constructor(scope: Construct, id: string) {
+          super(scope, id);
+        }
+      }`,
+    },
   ],
   invalid: [
     // WHEN: in method
