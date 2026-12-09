@@ -5,10 +5,10 @@ import {
   Symbol,
   SyntaxKind,
   Type,
-  TypeReference,
 } from "typescript";
 
 import { isClassType } from "../../ts-type/checker/is-class";
+import { findBaseTypes } from "../../ts-type/finder/base-types";
 import { isResourceType } from "./is-resource";
 
 /**
@@ -74,8 +74,9 @@ const hasMatchingInterfaceInHierarchy = (type: Type): boolean => {
       return true;
     }
 
-    const baseTypes = ((currentType as TypeReference).target ?? currentType).getBaseTypes?.() ?? [];
-    return baseTypes.some((baseType) => isClassType(baseType) && checkTypeAndBases(baseType));
+    return findBaseTypes(currentType).some(
+      (baseType) => isClassType(baseType) && checkTypeAndBases(baseType),
+    );
   };
 
   return checkTypeAndBases(type);

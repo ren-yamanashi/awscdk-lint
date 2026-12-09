@@ -1,4 +1,6 @@
-import { Type, TypeReference } from "typescript";
+import { Type } from "typescript";
+
+import { findBaseTypes } from "../finder/base-types";
 
 /**
  * Check if the type extends target super class
@@ -23,9 +25,7 @@ export const isExtendsFromTargetSuperClass = (
   }
 
   // NOTE: Check the base type
-  // NOTE: A generic instantiation (`Base<P>`) carries no base types itself, they live on its target
-  const baseTypes = ((type as TypeReference).target ?? type).getBaseTypes() ?? [];
-  return baseTypes.some((baseType) =>
+  return findBaseTypes(type).some((baseType) =>
     isExtendsFromTargetSuperClass(baseType, targetSuperClasses, ignoredClasses),
   );
 };
