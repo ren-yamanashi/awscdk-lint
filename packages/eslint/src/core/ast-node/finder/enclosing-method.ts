@@ -52,6 +52,7 @@ export const isThisBoundToClassInstance = (node: TSESTree.Node): boolean => {
     case AST_NODE_TYPES.StaticBlock:
       return false;
     case AST_NODE_TYPES.PropertyDefinition:
+    case AST_NODE_TYPES.AccessorProperty:
       return !parent.static && isThisBoundToClassInstance(parent);
     case AST_NODE_TYPES.FunctionExpression:
     case AST_NODE_TYPES.FunctionDeclaration:

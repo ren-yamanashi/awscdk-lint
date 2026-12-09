@@ -232,6 +232,21 @@ ruleTester.run("require-passing-this", requirePassingThis, {
       }
       `,
     },
+    // WHEN: new expression is inside a static property or static accessor initializer
+    {
+      code: `
+      class Construct {}
+      class Bucket extends Construct {
+        constructor(scope: Construct, id: string) {
+          super(scope, id);
+        }
+      }
+      class TestConstruct extends Construct {
+        static make = (scope: Construct) => new Bucket(scope, "InProperty");
+        static accessor create = (scope: Construct) => new Bucket(scope, "InAccessor");
+      }
+      `,
+    },
     // WHEN: new expression is inside a static method, static block or function expression
     {
       code: `
