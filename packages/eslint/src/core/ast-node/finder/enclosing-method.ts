@@ -34,6 +34,33 @@ export const isInsideConstructorOrMethod = (node: TSESTree.Node): boolean => {
   return (
     fn.type === AST_NODE_TYPES.FunctionExpression &&
     owner?.type === AST_NODE_TYPES.MethodDefinition &&
+    !owner.static &&
     (owner.kind === "constructor" || owner.kind === "method")
   );
+};
+
+/**
+ * Return true when `this` at the node refers to an instance of the enclosing class,
+ * i.e. the node is not inside a static member or a non-arrow function.
+ */
+export const isThisBoundToClassInstance = (node: TSESTree.Node): boolean => {
+  const parent = node.parent;
+  if (!parent) return false;
+  switch (parent.type) {
+    case AST_NODE_TYPES.ClassDeclaration:
+      return true;
+    case AST_NODE_TYPES.StaticBlock:
+      return false;
+    case AST_NODE_TYPES.PropertyDefinition:
+      return !parent.static && isThisBoundToClassInstance(parent);
+    case AST_NODE_TYPES.FunctionExpression:
+    case AST_NODE_TYPES.FunctionDeclaration:
+      return (
+        parent.parent?.type === AST_NODE_TYPES.MethodDefinition &&
+        !parent.parent.static &&
+        isThisBoundToClassInstance(parent.parent)
+      );
+    default:
+      return isThisBoundToClassInstance(parent);
+  }
 };

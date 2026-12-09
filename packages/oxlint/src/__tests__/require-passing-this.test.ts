@@ -190,6 +190,33 @@ ruleTester.run("require-passing-this", requirePassingThis, {
       }
       `,
     },
+    // WHEN: new expression is inside a static method, static block or function expression
+    {
+      code: `
+      class Construct {}
+      class Bucket extends Construct {
+        constructor(scope: Construct, id: string) {
+          super(scope, id);
+        }
+      }
+      class TestConstruct extends Construct {
+        static withBucket(scope: Construct, id: string) {
+          new Bucket(scope, "AuditBucket");
+          return new TestConstruct(scope, id);
+        }
+        static {
+          const scope = new Construct();
+          new Bucket(scope, "InBlock");
+        }
+        constructor(scope: Construct, id: string) {
+          super(scope, id);
+          [1].forEach(function () {
+            new Bucket(scope, "InFunction");
+          });
+        }
+      }
+      `,
+    },
   ],
   invalid: [
     // WHEN: a Construct and a plain class are instantiated with `scope` in the same file

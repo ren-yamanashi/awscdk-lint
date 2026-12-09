@@ -1,6 +1,7 @@
 import { AST_NODE_TYPES, ESLintUtils, TSESLint } from "@typescript-eslint/utils";
 
 import { findEnclosingClass } from "../core/ast-node/finder/enclosing-class";
+import { isThisBoundToClassInstance } from "../core/ast-node/finder/enclosing-method";
 import { isConstructTypeIgnoringSubclasses } from "../core/cdk-construct/type-checker/is-construct";
 import { isConstructOrStackType } from "../core/cdk-construct/type-checker/is-construct-or-stack";
 import { findConstructorPropertyNames } from "../core/ts-type/finder/constructor-property-name";
@@ -65,7 +66,7 @@ export const requirePassingThis = createRule({
 
         // NOTE: Only flag when inside a Construct/Stack class where `this` is available
         const enclosingClass = findEnclosingClass(node);
-        if (!enclosingClass) return;
+        if (!enclosingClass || !isThisBoundToClassInstance(node)) return;
         const enclosingClassType = parserServices.getTypeAtLocation(enclosingClass);
         if (!isConstructOrStackType(enclosingClassType)) return;
 
