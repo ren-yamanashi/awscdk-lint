@@ -1,6 +1,6 @@
 {
   "name": "oxlint-plugin-awscdk",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Oxlint plugin for AWS CDK",
   "keywords": [
     "aws",
