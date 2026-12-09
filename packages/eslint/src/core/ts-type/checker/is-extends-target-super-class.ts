@@ -1,5 +1,7 @@
 import { Type } from "typescript";
 
+import { findBaseTypes } from "../finder/base-types";
+
 /**
  * Check if the type extends target super class
  * @param type - The type to check
@@ -23,8 +25,7 @@ export const isExtendsFromTargetSuperClass = (
   }
 
   // NOTE: Check the base type
-  const baseTypes = type.getBaseTypes() ?? [];
-  return baseTypes.some((baseType) =>
+  return findBaseTypes(type).some((baseType) =>
     isExtendsFromTargetSuperClass(baseType, targetSuperClasses, ignoredClasses),
   );
 };
