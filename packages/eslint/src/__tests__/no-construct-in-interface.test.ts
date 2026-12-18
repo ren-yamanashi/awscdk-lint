@@ -1,5 +1,5 @@
 import { noConstructInInterface } from "../rules/no-construct-in-interface";
-import { createTypeAwareRuleTester, isTsgoBackend } from "./type-aware-rule-tester";
+import { createTypeAwareRuleTester } from "./type-aware-rule-tester";
 
 const ruleTester = createTypeAwareRuleTester();
 
@@ -254,6 +254,35 @@ ruleTester.run("no-construct-in-interface", noConstructInInterface, {
       }
       interface MyConstructProps {
         bucketClass: typeof Bucket;
+      }
+      `,
+    },
+    {
+      name: `property type is mapped type instantiated from a generic declaration with class that extends Resource (Wrap<Bucket>["value"])`,
+      code: `
+      class Resource {}
+      interface IBucket {
+        bucketName: string;
+      }
+      export abstract class BucketBase extends Resource implements IBucket {
+        abstract readonly bucketName: string;
+        constructor() {
+          super();
+        }
+      }
+      export class Bucket extends BucketBase {
+        readonly bucketName: string;
+        constructor() {
+          super();
+          this.bucketName = "test-bucket";
+        }
+      }
+      // NOTE: a mapped type is read from its declaration, where T is still a type parameter
+      interface Wrap<T> {
+        value: { [Key in keyof T]: T[Key] };
+      }
+      interface MyConstructProps {
+        bucket: Wrap<Bucket>["value"];
       }
       `,
     },
@@ -800,6 +829,32 @@ ruleTester.run("no-construct-in-interface", noConstructInInterface, {
       errors: [{ messageId: "invalidInterfaceProperty" }],
     },
     {
+      name: `property type is inline mapped type over some keys of class that extends Resource whose values may be null ({ [Key in "bucketName"]: Bucket[Key] | null })`,
+      code: `
+      class Resource {}
+      interface IBucket {
+        bucketName: string;
+      }
+      export abstract class BucketBase extends Resource implements IBucket {
+        abstract readonly bucketName: string;
+        constructor() {
+          super();
+        }
+      }
+      export class Bucket extends BucketBase {
+        readonly bucketName: string;
+        constructor() {
+          super();
+          this.bucketName = "test-bucket";
+        }
+      }
+      interface MyConstructProps {
+        bucket: { [Key in "bucketName"]: Bucket[Key] | null };
+      }
+      `,
+      errors: [{ messageId: "invalidInterfaceProperty" }],
+    },
+    {
       name: `property type is inline mapped type over literal keys whose values are class that extends Resource ({ [Key in "a" | "b"]: Bucket })`,
       code: `
       class Resource {}
@@ -825,40 +880,6 @@ ruleTester.run("no-construct-in-interface", noConstructInInterface, {
       `,
       errors: [{ messageId: "invalidInterfaceProperty" }],
     },
-    // NOTE: the tsgo backend does not expose the type arguments an instantiated mapped type was built with
-    ...(isTsgoBackend
-      ? []
-      : [
-          {
-            name: `property type is mapped type instantiated with class that extends Resource whose values are not the class (Wrap<Bucket>["value"])`,
-            code: `
-      class Resource {}
-      interface IBucket {
-        bucketName: string;
-      }
-      export abstract class BucketBase extends Resource implements IBucket {
-        abstract readonly bucketName: string;
-        constructor() {
-          super();
-        }
-      }
-      export class Bucket extends BucketBase {
-        readonly bucketName: string;
-        constructor() {
-          super();
-          this.bucketName = "test-bucket";
-        }
-      }
-      interface Wrap<T> {
-        value: { [Key in keyof T]: string };
-      }
-      interface MyConstructProps {
-        bucket: Wrap<Bucket>["value"];
-      }
-      `,
-            errors: [{ messageId: "invalidInterfaceProperty" as const }],
-          },
-        ]),
     {
       name: "property type is custom type alias wrapping class that extends Resource (MyWrapper<Bucket>)",
       code: `

@@ -1,4 +1,11 @@
-import { isMappedTypeNode, isTypeOperatorNode, SyntaxKind, Type, TypeChecker } from "typescript";
+import {
+  isMappedTypeNode,
+  isTypeOperatorNode,
+  MappedTypeNode,
+  SyntaxKind,
+  Type,
+  TypeChecker,
+} from "typescript";
 
 /**
  * Extracts all type arguments from a generics type reference
@@ -33,20 +40,32 @@ export const findGenericsTypeArgument = (type: Type, checker: TypeChecker): read
     return [...(type.typeArguments as readonly Type[])];
   }
 
-  return [...findMappedKeyofSourceTypes(type, checker), ...findMappedTemplateTypes(type)];
+  const declaration = findMappedTypeDeclaration(type);
+  if (!declaration) return [];
+  return [
+    ...findMappedKeyofSourceTypes(declaration, checker),
+    ...findMappedTemplateTypes(declaration, checker),
+  ];
+};
+
+/**
+ * Finds the declaration of a mapped type.
+ *
+ * NOTE: a mapped type is read from its declaration because classic TypeScript and the tsgo backend
+ * of typescript-eslint expose different parts of an instantiated mapped type (#650).
+ */
+const findMappedTypeDeclaration = (type: Type): MappedTypeNode | undefined => {
+  const declaration = type.getSymbol()?.declarations?.[0];
+  return declaration && isMappedTypeNode(declaration) ? declaration : undefined;
 };
 
 /**
  * Finds `T` of a mapped type over `keyof T` (e.g. `{ [K in keyof T]: string }` -> [T]).
- *
- * NOTE: classic TypeScript exposes `T` as modifiersType, also for a mapped type instantiated from a
- * generic declaration. The native (tsgo) backend of typescript-eslint lacks it, so `T` is read from
- * the declaration there, which misses such instantiations (#650).
  */
-const findMappedKeyofSourceTypes = (type: Type, checker: TypeChecker): readonly Type[] => {
-  if ("modifiersType" in type && type.modifiersType) return [type.modifiersType as Type];
-  const declaration = type.getSymbol()?.declarations?.[0];
-  if (!declaration || !isMappedTypeNode(declaration)) return [];
+const findMappedKeyofSourceTypes = (
+  declaration: MappedTypeNode,
+  checker: TypeChecker,
+): readonly Type[] => {
   const constraint = declaration.typeParameter.constraint;
   if (
     !constraint ||
@@ -62,10 +81,12 @@ const findMappedKeyofSourceTypes = (type: Type, checker: TypeChecker): readonly 
  * Finds the types a mapped type's template holds, reading `T` from `T[K]`
  * (e.g. `{ [K in keyof T]: T[K] }` -> [T], `{ [K in "a"]: U }` -> [U]).
  */
-const findMappedTemplateTypes = (type: Type): readonly Type[] => {
-  if (!("templateType" in type) || !type.templateType) return [];
-  const templateType = type.templateType as Type;
-  // NOTE: an optional modifier turns the template into `T[K] | undefined`
+const findMappedTemplateTypes = (
+  declaration: MappedTypeNode,
+  checker: TypeChecker,
+): readonly Type[] => {
+  if (!declaration.type) return [];
+  const templateType = checker.getTypeFromTypeNode(declaration.type);
   const members = templateType.isUnion() ? templateType.types : [templateType];
   return members.map((member) =>
     "objectType" in member && member.objectType ? (member.objectType as Type) : member,
