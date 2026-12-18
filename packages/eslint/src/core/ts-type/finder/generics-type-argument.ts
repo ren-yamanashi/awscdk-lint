@@ -2,7 +2,8 @@ import { Type } from "typescript";
 
 /**
  * Extracts all type arguments from a generics type reference
- * (e.g. Array<s3.Bucket> -> [s3.Bucket], Record<string, s3.Bucket> -> [string, s3.Bucket]).
+ * (e.g. Array<s3.Bucket> -> [s3.Bucket], Record<string, s3.Bucket> -> [string, s3.Bucket]),
+ * or the wrapped type of a mapped type.
  * Mirrors the oxlint plugin's checker.getTypeArguments walk so both linters detect
  * Construct types in any position (fixes #537).
  */
@@ -38,20 +39,21 @@ export const findGenericsTypeArgument = (type: Type): readonly Type[] => {
     return [type.modifiersType as Type];
   }
 
-  return findMappedTemplateObjectTypes(type);
+  return findMappedTemplateTypes(type);
 };
 
 /**
- * Finds `T` in the template `T[K]` of a mapped type such as `{ [K in keyof T]: T[K] }`.
+ * Finds the types a mapped type's template holds, reading `T` from `T[K]`
+ * (e.g. `{ [K in keyof T]: T[K] }` -> [T], `{ [K in keyof T]: U }` -> [U]).
  *
  * NOTE: the native (tsgo) backend of typescript-eslint has no modifiersType but exposes templateType (#650).
  */
-const findMappedTemplateObjectTypes = (type: Type): readonly Type[] => {
+const findMappedTemplateTypes = (type: Type): readonly Type[] => {
   if (!("templateType" in type) || !type.templateType) return [];
   const templateType = type.templateType as Type;
   // NOTE: an optional modifier turns the template into `T[K] | undefined`
   const members = templateType.isUnion() ? templateType.types : [templateType];
-  return members.flatMap((member) =>
-    "objectType" in member && member.objectType ? [member.objectType as Type] : [],
+  return members.map((member) =>
+    "objectType" in member && member.objectType ? (member.objectType as Type) : member,
   );
 };
