@@ -31,7 +31,17 @@ export default defineConfig({
     },
   },
   test: {
-    projects: ["packages/*"],
+    projects: [
+      "packages/*",
+      {
+        extends: "./packages/eslint/vite.config.ts",
+        test: {
+          name: "eslint-plugin-awscdk (tsgo)",
+          root: "./packages/eslint",
+          env: { TYPESCRIPT_ESLINT_EXPERIMENTAL_BACKEND: "tsgo" },
+        },
+      },
+    ],
   },
   run: {
     tasks: {

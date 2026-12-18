@@ -1,16 +1,7 @@
-import { RuleTester } from "@typescript-eslint/rule-tester";
-
 import { requirePropsDefaultDoc } from "../rules/require-props-default-doc";
+import { createTypeAwareRuleTester } from "./type-aware-rule-tester";
 
-const ruleTester = new RuleTester({
-  languageOptions: {
-    parserOptions: {
-      projectService: {
-        allowDefaultProject: ["*.ts*"],
-      },
-    },
-  },
-});
+const ruleTester = createTypeAwareRuleTester();
 
 ruleTester.run("require-default-doc-optional-props", requirePropsDefaultDoc, {
   valid: [

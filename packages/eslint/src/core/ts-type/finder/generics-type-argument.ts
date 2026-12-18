@@ -38,5 +38,20 @@ export const findGenericsTypeArgument = (type: Type): readonly Type[] => {
     return [type.modifiersType as Type];
   }
 
-  return [];
+  return findMappedTemplateObjectTypes(type);
+};
+
+/**
+ * Finds `T` in the template `T[K]` of a mapped type such as `{ [K in keyof T]: T[K] }`.
+ *
+ * NOTE: the native (tsgo) backend of typescript-eslint has no modifiersType but exposes templateType (#650).
+ */
+const findMappedTemplateObjectTypes = (type: Type): readonly Type[] => {
+  if (!("templateType" in type) || !type.templateType) return [];
+  const templateType = type.templateType as Type;
+  // NOTE: an optional modifier turns the template into `T[K] | undefined`
+  const members = templateType.isUnion() ? templateType.types : [templateType];
+  return members.flatMap((member) =>
+    "objectType" in member && member.objectType ? [member.objectType as Type] : [],
+  );
 };
