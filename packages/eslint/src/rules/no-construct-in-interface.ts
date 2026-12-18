@@ -25,6 +25,7 @@ export const noConstructInInterface = createRule({
   defaultOptions: [],
   create(context) {
     const parserServices = ESLintUtils.getParserServices(context);
+    const checker = parserServices.program.getTypeChecker();
     return {
       TSInterfaceDeclaration(node) {
         for (const property of node.body.body) {
@@ -36,7 +37,7 @@ export const noConstructInInterface = createRule({
           if (propertyName === null) continue;
 
           const type = parserServices.getTypeAtLocation(property);
-          const result = findTypeOfCdkConstruct(type);
+          const result = findTypeOfCdkConstruct(type, checker);
 
           if (result) {
             context.report({

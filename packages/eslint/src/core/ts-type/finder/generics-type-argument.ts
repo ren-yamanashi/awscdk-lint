@@ -1,13 +1,13 @@
-import { Type } from "typescript";
+import { isMappedTypeNode, isTypeOperatorNode, SyntaxKind, Type, TypeChecker } from "typescript";
 
 /**
  * Extracts all type arguments from a generics type reference
- * (e.g. Array<s3.Bucket> -> [s3.Bucket], Record<string, s3.Bucket> -> [string, s3.Bucket]),
- * or the wrapped type of a mapped type.
+ * (e.g. Array<s3.Bucket> -> [s3.Bucket], Record<string, s3.Bucket> -> [string, s3.Bucket]).
  * Mirrors the oxlint plugin's checker.getTypeArguments walk so both linters detect
  * Construct types in any position (fixes #537).
+ * For a mapped type, returns the types it is built from, which the oxlint plugin cannot read.
  */
-export const findGenericsTypeArgument = (type: Type): readonly Type[] => {
+export const findGenericsTypeArgument = (type: Type, checker: TypeChecker): readonly Type[] => {
   // Check for type alias (e.g. Readonly<T>, Partial<T>)
   if (
     "aliasSymbol" in type &&
@@ -33,20 +33,34 @@ export const findGenericsTypeArgument = (type: Type): readonly Type[] => {
     return [...(type.typeArguments as readonly Type[])];
   }
 
-  // Mapped types like Readonly<T> / Partial<T> lose typeArguments after
-  // resolution; modifiersType exposes the wrapped type.
-  if ("modifiersType" in type && type.modifiersType) {
-    return [type.modifiersType as Type];
-  }
+  return [...findMappedKeyofSourceTypes(type, checker), ...findMappedTemplateTypes(type)];
+};
 
-  return findMappedTemplateTypes(type);
+/**
+ * Finds `T` of a mapped type over `keyof T` (e.g. `{ [K in keyof T]: string }` -> [T]).
+ *
+ * NOTE: classic TypeScript exposes `T` as modifiersType, also for a mapped type instantiated from a
+ * generic declaration. The native (tsgo) backend of typescript-eslint lacks it, so `T` is read from
+ * the declaration there, which misses such instantiations (#650).
+ */
+const findMappedKeyofSourceTypes = (type: Type, checker: TypeChecker): readonly Type[] => {
+  if ("modifiersType" in type && type.modifiersType) return [type.modifiersType as Type];
+  const declaration = type.getSymbol()?.declarations?.[0];
+  if (!declaration || !isMappedTypeNode(declaration)) return [];
+  const constraint = declaration.typeParameter.constraint;
+  if (
+    !constraint ||
+    !isTypeOperatorNode(constraint) ||
+    constraint.operator !== SyntaxKind.KeyOfKeyword
+  ) {
+    return [];
+  }
+  return [checker.getTypeFromTypeNode(constraint.type)];
 };
 
 /**
  * Finds the types a mapped type's template holds, reading `T` from `T[K]`
- * (e.g. `{ [K in keyof T]: T[K] }` -> [T], `{ [K in keyof T]: U }` -> [U]).
- *
- * NOTE: the native (tsgo) backend of typescript-eslint has no modifiersType but exposes templateType (#650).
+ * (e.g. `{ [K in keyof T]: T[K] }` -> [T], `{ [K in "a"]: U }` -> [U]).
  */
 const findMappedTemplateTypes = (type: Type): readonly Type[] => {
   if (!("templateType" in type) || !type.templateType) return [];

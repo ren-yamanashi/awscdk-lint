@@ -57,7 +57,7 @@ const validatePublicProperty = (
   // property node, because the identifier resolves consistently for every declaration form
   // (`!`, `?`, initializer) in both type checkers.
   const type = parserServices.getTypeAtLocation(publicProperty.node.key);
-  const constructType = findTypeOfCdkConstruct(type);
+  const constructType = findTypeOfCdkConstruct(type, parserServices.program.getTypeChecker());
   if (constructType) {
     context.report({
       node: publicProperty.node,

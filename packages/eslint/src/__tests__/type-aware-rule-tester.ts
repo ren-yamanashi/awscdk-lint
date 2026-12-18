@@ -1,12 +1,15 @@
 import { RuleTester } from "@typescript-eslint/rule-tester";
 import path from "node:path";
 
+/** Whether the tests run on the native (tsgo) backend of typescript-eslint rather than classic TypeScript */
+export const isTsgoBackend = process.env.TYPESCRIPT_ESLINT_EXPERIMENTAL_BACKEND === "tsgo";
+
 /**
  * Creates a RuleTester with type information from the backend that
  * `TYPESCRIPT_ESLINT_EXPERIMENTAL_BACKEND` selects (classic TypeScript unless it is `tsgo`).
  */
 export const createTypeAwareRuleTester = (): RuleTester => {
-  if (process.env.TYPESCRIPT_ESLINT_EXPERIMENTAL_BACKEND !== "tsgo") {
+  if (!isTsgoBackend) {
     return new RuleTester({
       languageOptions: {
         parserOptions: {
