@@ -1,16 +1,7 @@
-import { RuleTester } from "@typescript-eslint/rule-tester";
-
 import { noConstructInPublicPropertyOfConstruct } from "../rules/no-construct-in-public-property-of-construct";
+import { createTypeAwareRuleTester } from "./type-aware-rule-tester";
 
-const ruleTester = new RuleTester({
-  languageOptions: {
-    parserOptions: {
-      projectService: {
-        allowDefaultProject: ["*.ts*"],
-      },
-    },
-  },
-});
+const ruleTester = createTypeAwareRuleTester();
 
 ruleTester.run(
   "no-construct-in-public-property-of-construct",
@@ -854,6 +845,33 @@ ruleTester.run(
           }
           class TestClass extends Construct {
             public bucket: Partial<Bucket>;
+          }
+        `,
+        errors: [{ messageId: "invalidPublicPropertyOfConstruct" }],
+      },
+      {
+        name: "public field type is inline mapped type over class that extends Resource ({ [Key in keyof Bucket]: Bucket[Key] })",
+        code: `
+          class Construct {}
+          class Resource {}
+          interface IBucket {
+            bucketName: string;
+          }
+          export abstract class BucketBase extends Resource implements IBucket {
+            abstract readonly bucketName: string;
+            constructor() {
+              super();
+            }
+          }
+          export class Bucket extends BucketBase {
+            readonly bucketName: string;
+            constructor() {
+              super();
+              this.bucketName = "test-bucket";
+            }
+          }
+          class TestClass extends Construct {
+            public bucket: { [Key in keyof Bucket]: Bucket[Key] };
           }
         `,
         errors: [{ messageId: "invalidPublicPropertyOfConstruct" }],

@@ -1,16 +1,7 @@
-import { RuleTester } from "@typescript-eslint/rule-tester";
-
 import { preventConstructIdCollision } from "../rules/prevent-construct-id-collision";
+import { createTypeAwareRuleTester } from "./type-aware-rule-tester";
 
-const ruleTester = new RuleTester({
-  languageOptions: {
-    parserOptions: {
-      projectService: {
-        allowDefaultProject: ["*.ts*"],
-      },
-    },
-  },
-});
+const ruleTester = createTypeAwareRuleTester();
 
 ruleTester.run("prevent-construct-id-collision", preventConstructIdCollision, {
   valid: [
