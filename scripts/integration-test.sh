@@ -34,6 +34,20 @@ check_oxlint_output() {
   echo "SUCCESS: Expected error count found!"
 }
 
+check_command_succeeds() {
+  local command="$1"
+  local output
+  echo "RUNNING: $command"
+  if ! output=$($command 2>&1); then
+    echo "ERROR: Command failed!"
+    echo "ACTUAL OUTPUT:"
+    echo "$output"
+    exit 1
+  fi
+  echo "SUCCESS: Command succeeded!"
+}
+
 check_eslint_output "vp run -F @awscdk-lint/examples eslint:esm"
 check_eslint_output "vp run -F @awscdk-lint/examples eslint:cjs"
 check_oxlint_output "vp run -F @awscdk-lint/examples oxlint"
+check_command_succeeds "node scripts/check-esm-oldest-typescript.ts"

@@ -1,4 +1,4 @@
-import { SignatureKind, Type, TypeChecker } from "typescript";
+import ts, { Type, TypeChecker } from "typescript";
 
 /**
  * Parses type to get the property names of the class constructor.
@@ -10,7 +10,7 @@ export const findConstructorPropertyNames = (
   checker: TypeChecker,
 ): string[] => {
   if (!type) return [];
-  const signature = checker.getSignaturesOfType(type, SignatureKind.Construct)[0];
+  const signature = checker.getSignaturesOfType(type, ts.SignatureKind.Construct)[0];
   if (!signature) return [];
 
   return signature.getParameters().map((symbol) => symbol.name);

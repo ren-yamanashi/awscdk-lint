@@ -1,4 +1,4 @@
-import { ObjectFlags, Type, TypeFlags, TypeReference } from "typescript";
+import ts, { Type, TypeReference } from "typescript";
 
 /**
  * Finds the base types of a class or interface type
@@ -14,9 +14,9 @@ export const findBaseTypes = (type: Type): readonly Type[] => {
 
 const isTypeReference = (type: Type): type is TypeReference => {
   return (
-    (type.flags & TypeFlags.Object) !== 0 &&
+    (type.flags & ts.TypeFlags.Object) !== 0 &&
     "objectFlags" in type &&
     typeof type.objectFlags === "number" &&
-    (type.objectFlags & ObjectFlags.Reference) !== 0
+    (type.objectFlags & ts.ObjectFlags.Reference) !== 0
   );
 };

@@ -1,11 +1,4 @@
-import {
-  isMappedTypeNode,
-  isTypeOperatorNode,
-  MappedTypeNode,
-  SyntaxKind,
-  Type,
-  TypeChecker,
-} from "typescript";
+import ts, { MappedTypeNode, Type, TypeChecker } from "typescript";
 
 /**
  * Extracts all type arguments from a generics type reference
@@ -56,7 +49,7 @@ export const findGenericsTypeArgument = (type: Type, checker: TypeChecker): read
  */
 const findMappedTypeDeclaration = (type: Type): MappedTypeNode | undefined => {
   const declaration = type.getSymbol()?.declarations?.[0];
-  return declaration && isMappedTypeNode(declaration) ? declaration : undefined;
+  return declaration && ts.isMappedTypeNode(declaration) ? declaration : undefined;
 };
 
 /**
@@ -69,8 +62,8 @@ const findMappedKeyofSourceTypes = (
   const constraint = declaration.typeParameter.constraint;
   if (
     !constraint ||
-    !isTypeOperatorNode(constraint) ||
-    constraint.operator !== SyntaxKind.KeyOfKeyword
+    !ts.isTypeOperatorNode(constraint) ||
+    constraint.operator !== ts.SyntaxKind.KeyOfKeyword
   ) {
     return [];
   }
