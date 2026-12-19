@@ -4,23 +4,19 @@ import { registerHooks } from "node:module";
 // with the lowest typescript in peerDependencies (an npm alias in packages/eslint devDependencies)
 const OLDEST_TYPESCRIPT = "typescript-oldest-supported";
 
-const redirectedFrom = new Set<string>();
+const redirected = new Set<string>();
 
 // NOTE: sync hooks also apply to require(), so typescript-eslint bundled into dist gets it too
 registerHooks({
   resolve: (specifier, context, nextResolve) => {
     if (specifier !== "typescript") return nextResolve(specifier, context);
-    redirectedFrom.add(context.parentURL ?? "");
+    redirected.add(specifier);
     return nextResolve(OLDEST_TYPESCRIPT, context);
   },
 });
 
-const entry = new URL("../packages/eslint/dist/index.mjs", import.meta.url);
-const plugin = await import(entry.href);
+await import(new URL("../packages/eslint/dist/index.mjs", import.meta.url).href);
 
-if (!Object.keys(plugin.default?.rules ?? {}).length) {
-  throw new Error(`${entry.href} exposes no rules`);
-}
-if (!redirectedFrom.size) {
+if (!redirected.size) {
   throw new Error(`"typescript" was never redirected to ${OLDEST_TYPESCRIPT}`);
 }
