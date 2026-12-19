@@ -1,11 +1,4 @@
-import {
-  isClassDeclaration,
-  isIdentifier,
-  isPropertyAccessExpression,
-  Symbol,
-  SyntaxKind,
-  Type,
-} from "typescript";
+import ts, { Symbol, Type } from "typescript";
 
 import { isClassType } from "../../ts-type/checker/is-class";
 import { findBaseTypes } from "../../ts-type/finder/base-types";
@@ -129,23 +122,23 @@ const getDirectImplementedInterfaceNames = (type: Type): string[] => {
   if (!declarations?.length) return [];
 
   return declarations.reduce<string[]>((acc, decl) => {
-    if (!isClassDeclaration(decl)) return acc;
+    if (!ts.isClassDeclaration(decl)) return acc;
 
     const heritageClauses = decl.heritageClauses;
     if (!heritageClauses) return acc;
 
     return heritageClauses.reduce<string[]>((hcAcc, hc) => {
-      if (hc.token !== SyntaxKind.ImplementsKeyword) return hcAcc;
+      if (hc.token !== ts.SyntaxKind.ImplementsKeyword) return hcAcc;
 
       return hc.types.reduce<string[]>((typeAcc, type) => {
         const expression = type.expression;
         if (!expression) return typeAcc;
-        if (isIdentifier(expression)) return [...typeAcc, expression.text];
-        if (!isPropertyAccessExpression(expression)) return typeAcc;
+        if (ts.isIdentifier(expression)) return [...typeAcc, expression.text];
+        if (!ts.isPropertyAccessExpression(expression)) return typeAcc;
 
         const namespace = expression.expression;
         const interfaceName = expression.name;
-        if (isIdentifier(namespace) && isIdentifier(interfaceName)) {
+        if (ts.isIdentifier(namespace) && ts.isIdentifier(interfaceName)) {
           return [...typeAcc, `${namespace.text}.${interfaceName.text}`];
         }
 

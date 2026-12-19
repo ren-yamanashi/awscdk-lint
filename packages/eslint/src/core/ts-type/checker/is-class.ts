@@ -1,4 +1,4 @@
-import { SymbolFlags, Type } from "typescript";
+import ts, { Type } from "typescript";
 
 import { getSymbol } from "./private/get-symbol";
 
@@ -11,5 +11,5 @@ import { getSymbol } from "./private/get-symbol";
  * `Interface` and `Transient` in addition to `Class`.
  */
 export const isClassType = (type: Type): boolean => {
-  return ((getSymbol(type)?.flags ?? 0) & SymbolFlags.Class) !== 0;
+  return ((getSymbol(type)?.flags ?? 0) & ts.SymbolFlags.Class) !== 0;
 };
