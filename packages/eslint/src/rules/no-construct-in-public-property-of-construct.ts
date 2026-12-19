@@ -1,4 +1,5 @@
 import { ESLintUtils, ParserServicesWithTypeInformation, TSESLint } from "@typescript-eslint/utils";
+import { TypeChecker } from "typescript";
 
 import {
   findPublicPropertiesInClass,
@@ -31,13 +32,14 @@ export const noConstructInPublicPropertyOfConstruct = createRule({
   defaultOptions: [],
   create(context) {
     const parserServices = ESLintUtils.getParserServices(context);
+    const checker = parserServices.program.getTypeChecker();
     return {
       ClassDeclaration(node) {
         const type = parserServices.getTypeAtLocation(node);
         if (!isConstructOrStackType(type)) return;
         const publicProperties = findPublicPropertiesInClass(node);
         for (const publicProperty of publicProperties) {
-          validatePublicProperty(publicProperty, context, parserServices);
+          validatePublicProperty(publicProperty, context, parserServices, checker);
         }
       },
     };
@@ -48,6 +50,7 @@ const validatePublicProperty = (
   publicProperty: PublicProperty,
   context: Context,
   parserServices: ParserServicesWithTypeInformation,
+  checker: TypeChecker,
 ) => {
   // Only inspect properties that have an explicit type annotation.
   // Inferring the type from an initializer is out of scope for this rule.
@@ -57,7 +60,7 @@ const validatePublicProperty = (
   // property node, because the identifier resolves consistently for every declaration form
   // (`!`, `?`, initializer) in both type checkers.
   const type = parserServices.getTypeAtLocation(publicProperty.node.key);
-  const constructType = findTypeOfCdkConstruct(type, parserServices.program.getTypeChecker());
+  const constructType = findTypeOfCdkConstruct(type, checker);
   if (constructType) {
     context.report({
       node: publicProperty.node,
