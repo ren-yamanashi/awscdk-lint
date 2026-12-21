@@ -54,7 +54,6 @@
     "@typescript-eslint/rule-tester": "^8.76.0",
     "@typescript-eslint/utils": "^8.76.0",
     "@typescript/native": "npm:typescript@7.1.1-rc",
-    "@voidzero-dev/vite-plus-core": "^8.4.4000",
     "eslint": "^10.17.0",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.76.0",

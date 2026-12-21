@@ -55,7 +55,6 @@
   "devDependencies": {
     "@oxlint/plugins": "^1.98.0",
     "@types/node": "^24.10.13",
-    "@voidzero-dev/vite-plus-core": "^8.4.4000",
     "oxlint": "^1.98.0",
     "vite-plus": "^1.11.0"
   },

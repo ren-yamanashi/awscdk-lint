@@ -11,9 +11,6 @@ importers:
 
   .:
     devDependencies:
-      '@voidzero-dev/vite-plus-core':
-        specifier: ^8.4.4000
-        version: 8.4.4000(@types/node@24.10.15)(jiti@2.6.1)(typescript@7.1.1-rc)(yaml@2.8.1)
       vite-plus:
         specifier: ^1.11.0
         version: 1.11.0(@types/node@24.10.15)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.6.1)(oxlint-tsgolint@7.0.2009)(typescript@7.1.1-rc)(yaml@2.8.1)
@@ -87,9 +84,6 @@ importers:
       '@typescript/native':
         specifier: npm:typescript@7.1.1-rc
         version: typescript@7.1.1-rc
-      '@voidzero-dev/vite-plus-core':
-        specifier: ^8.4.4000
-        version: 8.4.4000(@types/node@24.10.15)(jiti@2.6.1)(typescript@6.0.3)(yaml@2.8.1)
       eslint:
         specifier: ^10.17.0
         version: 10.17.0(jiti@2.6.1)
@@ -124,9 +118,6 @@ importers:
       '@types/node':
         specifier: ^24.10.13
         version: 24.10.15
-      '@voidzero-dev/vite-plus-core':
-        specifier: ^8.4.4000
-        version: 8.4.4000(@types/node@24.10.15)(jiti@2.6.1)(typescript@7.0.2)(yaml@2.8.1)
       oxlint:
         specifier: ^1.98.0
         version: 1.98.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.11.0(@types/node@24.10.15)(@vitest/ui@5.1.2(vitest@5.1.2))(jiti@2.6.1)(oxlint-tsgolint@7.0.2009)(typescript@7.0.2)(yaml@2.8.1))
